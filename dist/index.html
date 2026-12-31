@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f1e7">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('w27:theme')||'paint'}catch{document.documentElement.dataset.theme='paint'}</script>
+
+<title>2027 共创日历 · WaytoAGI</title>
+<meta name="description" content="翻开 2027 共创日历，遇见 365 幅作品与 12 张月历。按署名或日期查找，也可以制作你自己的数字日历。">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="skin.css">
+<script defer src="icons.js"></script><script defer src="works.js"></script><script defer src="meta.js"></script><script defer src="birthdays.js"></script><script defer src="posters.js"></script><script defer src="app.js"></script><script defer src="mobile.js"></script><link rel="stylesheet" href="reel.css"><script defer src="reel.js"></script></head>
+<body>
+<div id="light" aria-hidden="true"><div class="mural"></div></div>
+<header>
+<a href="#roam" class="logo" aria-label="WaytoAGI 2027 共创日历"><img src="logo4.png" alt="WaytoAGI"><span></span><img src="logo5.png" alt="共创日历"></a>
+<nav class="glass" aria-label="主导航"><a href="#roam"><i data-i="compass"></i>漫游</a><a href="#month"><i data-i="calendar-days"></i>月历</a><a href="#gift"><i data-i="gift"></i>共创礼盒</a></nav>
+<div class="tools"><button id="themes" class="glass circle" aria-label="切换主题" title="切换主题" aria-haspopup="dialog"><span class="spectrum"></span></button><button id="find" title="搜索署名或日期 ( / )" aria-label="搜索署名或日期" class="circle glass"><i data-i="search"></i></button><a href="#make" class="black pill"><i data-i="plus"></i>制作<span>我的日历</span></a></div>
+</header>
+<main>
+<section id="roam" aria-label="日历漫游">
+<div class="field"><div id="deck" tabindex="0" role="region" aria-label="左右滑动切换日期，点按当前日历翻面"></div></div>
+<div class="byline">
+<button id="prev" class="circle glass" aria-label="前一天"><i data-i="chevron-left"></i></button>
+<button id="when" title="在月历中查看" aria-live="polite"><strong id="author"></strong><span id="dateLine"></span></button>
+<button id="next" class="circle glass" aria-label="后一天"><i data-i="chevron-right"></i></button>
+</div>
+<div class="bottom">
+<div id="dock" class="glass">
+<button id="turn"><i data-i="rotate-ccw"></i><span>翻面</span></button>
+<button id="large"><i data-i="maximize-2"></i>放大</button>
+<button id="poster"><i data-i="image"></i>个人海报</button>
+<span></span>
+<button id="save"><i data-i="download"></i>保存</button>
+<button id="share"><i data-i="share"></i>分享</button>
+</div>
+<button id="tip" aria-label="重看小羊的日历长卷"><i data-i="hand"></i> 左右滑动切换，轻点日历翻面</button>
+</div>
+</section>
+<section id="month" class="wrap" hidden></section>
+<section id="gift" hidden>
+<div class="gift-top">
+  <div class="gift-intro">
+    <div class="kicker">2027 共创日历 <span>·</span> 寄语信</div>
+    <h1>写给打开礼盒的你</h1>
+    <p>第一年，是一次突发奇想。<br>第二年，是一份温暖的传承。<br>第三年，是我们对长期共创的一份坚持。</p>
+    <div class="row"><a class="pill black" href="#letter"><i data-i="book-open"></i>读这封信</a><button class="pill glass" data-video="4"><i data-i="play"></i>观看影片</button></div>
+  </div>
+  <a class="stationery" href="#letter" aria-label="展开寄语信">
+   <img loading="lazy" src="gift/letter1.webp" alt="寄语信内文" width="720" height="1529">
+   <img loading="lazy" src="gift/letter0.webp" alt="印有网点羊的新年信封面" width="720" height="1529">
+  </a>
+</div>
+<div class="chapter-links"><button id="buy"><i data-i="gift"></i>购买礼盒</button><span></span><a href="#letter">寄语信</a><span></span><a href="#birthday">生日彩蛋</a><span></span><a href="#inside">礼盒全览</a></div>
+<section id="birthday" class="wrap birthday">
+ <div class="birth-info"><div class="kicker">日历里的生日彩蛋</div>
+ <h2>翻到背面，看看谁戴上了生日帽</h2>
+ <p>有些创作者把生日选作自己的那一页。翻过来，头像上就多了一顶小小的生日帽。</p>
+ <div class="birth-meta" aria-live="polite"></div>
+ <div class="row"><button class="pill black" id="bFlip"><i data-i="rotate-ccw"></i><span>翻到背面</span></button><button class="pill glass" id="bNext">换一页</button></div>
+ <button id="bPoster">查看个人海报</button>
+ </div>
+ <div class="birthday-stage"><button class="birthday-card" id="bCard" aria-label="翻看生日日历"><span class="sheet"><span class="face"><img alt=""></span><span class="face reverse"><img alt=""></span></span></button></div>
+</section>
+<div id="inside" class="wrap"></div><div class="outro"><h2>365 张日页，12 张月历</h2><p>从一个特别的日子，开始认识大家。</p><a href="#roam" class="black pill">去漫游</a></div>
+</section>
+<section id="make" class="wrap" hidden>
+<div id="proof"><button id="flipMine" title="点击翻面"><canvas width="1200" height="1800" aria-label="数字日历预览"></canvas></button>
+<button id="toggleMine" class="pill glass"><i data-i="rotate-ccw"></i><span>预览背面</span></button></div>
+<form id="editor">
+<h1>制作我的日历</h1><p>选择一张照片，为 2027 年留下一天。</p>
+<label class="upload"><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="upload"><i data-i="upload"></i><span>选择作品图片</span></label>
+<div class="formrow"><label>日期<input type="date" id="date" required min="2027-01-01" max="2027-12-31"></label>
+<label>署名<input type="text" id="name" maxlength="18" placeholder="你的昵称"></label></div>
+<label>日历赠言<textarea id="quote" rows="2" maxlength="42" placeholder="写给这一天的一句话"></textarea></label>
+<details id="more"><summary>背面信息</summary>
+<label>个人简介<input id="bio" maxlength="42" placeholder="简单介绍一下自己"></label>
+<label>未来一年的期待<textarea rows="2" id="wish" maxlength="76" placeholder="写给未来的自己"></textarea></label>
+<div class="formrow"><label class="upload"><input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"><i data-i="user-round"></i><span>选择头像</span></label><label>背景颜色<input id="tint" type="color" value="#e6eff9"></label></div>
+</details>
+<button class="pill black" id="saveMine"><i data-i="download"></i>保存数字日历</button>
+<small>仅在本机预览，图片不会上传。离开前请保存。</small>
+</form></section>
+</main>
+<dialog id="themeSheet" aria-labelledby="themeHeading">
+ <div class="paneltitle"><strong id="themeHeading">主视觉</strong><button class="close" aria-label="完成"><i data-i="x"></i></button></div>
+ <div class="swatches">
+ <button data-skin="paint"><span><img alt="" src="painting.jpg"></span>共绘时光</button>
+ <button data-skin="red"><span><img alt="" loading="lazy" src="cover.webp"></span>新年红</button>
+ <button data-skin="mint"><span><b>2027</b></span>春日绿</button>
+ <button data-skin="mist"><span><i data-i="image"></i></span>随画变色</button>
+ </div>
+ <button id="watchTrail" class="pill black"><i data-i="play"></i>小羊的日历长卷</button><button id="fullPainting"><i data-i="maximize-2"></i>查看彩绘原图</button>
+</dialog>
+<dialog id="shop" aria-labelledby="shopHeading">
+ <div class="paneltitle"><strong id="shopHeading">购买共创礼盒</strong><button class="close" aria-label="关闭"><i data-i="x"></i></button></div>
+ <img loading="lazy" src="gift/9.jpg" alt="共创日历礼盒">
+ <p>微信小店暂未开放购买。</p><a class="pill black" href="#inside">查看礼盒全览</a>
+</dialog>
+<dialog id="search" aria-label="搜索日历"><div class="query"><i data-i="search"></i><input type="search" placeholder="输入署名或日期，如 6 月 4 日" autocomplete="off" aria-label="输入署名或日期" id="q"><button class="close" aria-label="关闭"><i data-i="x"></i></button></div>
+<div id="hits"></div></dialog>
+<dialog id="panel" aria-labelledby="title"><div class="paneltitle"><strong id="title"></strong><button class="close" aria-label="关闭"><i data-i="x"></i></button></div>
+<div id="segs"></div><div id="preview"></div><div id="options"></div><div class="msg" role="status"></div></dialog>
+<dialog id="letterReader" aria-labelledby="noteHeading">
+  <div class="reader-bar"><strong>2027 共创日历 · 寄语信</strong><button class="close" aria-label="收起寄语信"><i data-i="x"></i></button></div>
+  <article class="note">
+    <h2 id="noteHeading">写给打开礼盒的你</h2>
+    <p>第一年，是一次突发奇想。<br>第二年，是一份温暖的传承。<br>第三年，是我们对长期共创的一份坚持。</p>
+    <p>我们追赶过、迷茫过，也在一次次探索与创造中，重新认识自我。</p>
+    <p>技术在迭代，工具在更替，但人与人之间的善意、分享与联结，始终值得被珍藏。</p>
+    <p>共创日历的意义，不在于记录 AI 走得有多快，而在于记录这个时代里，每一个认真生活、勇敢探索、持续创造的普通人。</p>
+    <p>我们来自不同的地方，有着不同的人生轨迹，却因为对未来共同的期待，将各自的一天，留在了同一本日历里。</p>
+    <p>通往 AGI 的路或许依然漫长。<br>有人走得快，有人走得慢，有人会暂时停下。<br>但我们依然可以相互照亮，彼此成就。</p>
+    <p>愿 2027 年的我们，<br>既有拥抱变化的勇气，也有保持自我的从容；<br>既能看见技术的无限可能，也不忘珍惜身边具体的人。</p>
+    <p>让时间见证成长，让共创留下温度。</p>
+    <p>未来如何，我们尚未可知。<br>但很庆幸，这一路，仍然有你在。</p>
+    <footer><img loading="lazy" src="leader.png" alt=""><strong>共创日历<br>项目组 敬上</strong></footer>
+    <div class="row"><button class="pill glass" data-original="0">看封面</button><button class="pill glass" data-original="1">看原信</button><a download="2027共创日历-寄语信.png" href="gift/letter.png" class="pill black">保存寄语信</a></div>
+  </article>
+</dialog>
+<dialog id="zoom"><button class="close circle glass" aria-label="关闭大图"><i data-i="x"></i></button><img alt="日历大图"></dialog>
+<div id="status" role="status"></div>
+<div id="opening" role="region" aria-label="2027 共创日历，向下滚动展开作品" tabindex="0" hidden>
+ <div class="scrollstage">
+  <div class="tape-head">
+   <div class="reel-mark"><img src="logo4.png" alt="WaytoAGI"><b></b><img src="logo5.png" alt="共创日历"></div>
+   <div id="reelTools"></div>
+  </div>
+  <div class="reel-intro">
+   <div class="year-label">2027</div>
+   <h1>原来，这一天是你画的。</h1>
+  </div>
+  <canvas id="reel" aria-label="点作品看个人海报，向下滚动展开日历"></canvas>
+  <div class="tape-foot">
+   <button id="reelArt" aria-label="查看当前作品的个人海报"><img alt=""><span><strong></strong><small></small></span><i data-i="chevron-right"></i></button>
+   <button id="advance"><i data-i="chevron-down"></i><span>向下滚动，展开这一年</span></button>
+  </div>
+ </div>
+ <div class="reel-scroll" aria-hidden="true"></div>
+</div>
+</body></html>

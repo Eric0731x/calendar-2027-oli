@@ -1,0 +1,72 @@
+#opening{
+ position:fixed;inset:0;display:block;background:#f6f6f4;color:#1d1d1f;
+ overflow:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;
+ touch-action:pan-y pinch-zoom;outline:none;isolation:isolate;
+}
+#opening::-webkit-scrollbar{display:none}
+.scrollstage{position:sticky;top:0;height:100%;overflow:hidden;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at 48% 34%,#fff 0%,#f8f8f7 58%,#f0f1f2 100%)}
+.reel-scroll{height:clamp(3800px,720svh,7600px);pointer-events:none}
+.tape-head{display:flex;align-items:center;justify-content:space-between;padding:calc(13px + env(safe-area-inset-top)) clamp(18px,4vw,72px) 6px;position:relative;z-index:2}
+.reel-mark{display:flex;align-items:center;gap:12px}
+.reel-mark img{width:clamp(96px,9vw,132px);height:auto}
+.reel-mark img:last-child{width:clamp(70px,7vw,96px)}
+.reel-mark b{height:16px;border-left:1px solid #211e1c42}
+#reelTools{display:flex;align-items:center;gap:10px}
+#reelTools button{width:44px;height:44px}
+.reel-intro{text-align:center;position:absolute;top:calc(9.5% + env(safe-area-inset-top));z-index:1;width:100%;pointer-events:none}
+.year-label{font:750 clamp(18px,3svh,36px)/1.1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.05em;color:#ca381b}
+.reel-intro h1{font-size:clamp(23px,min(6.6vw,5.25svh),56px);line-height:1.35;letter-spacing:-.045em;margin-top:.2em}
+#reel{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tape-foot{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:center;flex-direction:column;gap:9px;pointer-events:none}
+.tape-foot button{pointer-events:auto}
+#reelArt{display:flex;gap:11px;min-height:62px;max-width:90vw;padding:7px 16px 7px 8px;
+ background:#ffffffb8;box-shadow:var(--edge);backdrop-filter:saturate(155%) blur(22px);-webkit-backdrop-filter:saturate(155%) blur(22px);border-radius:36px}
+#reelArt img{width:48px;height:48px;object-fit:contain;border-radius:0;margin-left:9px}
+#reelArt>span{min-width:0;text-align:left}#reelArt strong,#reelArt small{display:block}
+#reelArt strong{font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(58vw,365px)}
+#reelArt small{font-size:12px;margin-top:2px;color:#626266}
+#reelArt .ico{width:16px;color:#626266}
+#advance{font-size:14px;height:44px;font-weight:550;color:#58595d}
+#advance .ico{height:18px;width:18px;animation:guide 1.8s ease-in-out 4}
+@keyframes guide{50%{transform:translateY(4px)}}
+#watchTrail{margin:18px auto 0;display:flex}
+#roam #tip{min-height:44px;top:calc(100% + 1px);opacity:1}
+#tip.gone{font-size:0;gap:0}#tip.gone svg{display:none}
+#tip.gone:after{content:'再走一遍这一年';font-size:13px}
+#tip.gone:before{content:'';width:31px;height:26px;background:url(leader.png) center/contain no-repeat;margin-right:7px}
+body:has(#opening:not([hidden])){overflow:hidden}
+@media(max-height:740px){
+ .tape-head{padding-top:calc(7px + env(safe-area-inset-top))}
+ .reel-intro{top:calc(10% + env(safe-area-inset-top))}
+ .tape-foot{gap:1px;bottom:max(5px,env(safe-area-inset-bottom))}
+ #roam #tip{display:none}
+ #reelArt{min-height:48px;padding-block:4px}
+ #reelArt img{width:38px;height:38px}
+}
+@media(max-height:510px){
+ .reel-intro{top:12px}.year-label,.reel-intro h1{display:none}
+ .tape-foot{flex-direction:row;justify-content:space-evenly}
+ #reelArt{max-width:53vw}#reelArt strong{max-width:27vw}
+}
+
+#opening{place-items:normal}
+.scrollstage,.reel-scroll{width:100%}
+.reel-scroll{height:clamp(3400px,620svh,6800px)}
+#opening #reelArt{border-radius:21px}
+#reelArt img{margin-left:0}
+#reelArt strong{display:block}
+#opening.fade{pointer-events:none}
+#themeSheet #watchTrail{display:flex}
+
+body:has(#opening:not([hidden])) #watchTrail{display:none}
+body:has(#opening:not([hidden])) #panel.export #options{min-height:44px}
+
+@media(max-width:355px){.reel-mark{gap:7px}.reel-mark img{width:84px}.reel-mark img:last-child{width:58px}.tape-head{padding-inline:12px}.reel-intro h1{font-size:21px}}
+
+#reelArt small:empty::after{content:"查看个人海报"}
+#opening #reelArt{border-radius:20px;padding:8px 15px 8px 10px}
+#opening #reelArt img{margin-left:0}
+#opening #reelArt strong{font-size:14px}
+@media(max-height:670px){#opening #reelArt{padding-block:5px}}
+
