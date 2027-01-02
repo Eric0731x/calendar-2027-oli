@@ -65,10 +65,21 @@ const {openReel,closeReel}=(()=>{
   const end=Math.min(b,high),stepCount=18;
   ctx.save();
   ctx.globalAlpha=1-ease((high-n-15)/3.6);
-  surface(a,end,radius,12,radius,120,'#eeeae6');
+  // Round the four corners in paper coordinates before projecting the artwork.
+  ctx.beginPath();
+  for(const bottom of [false,true]){
+   for(let j=0;j<=28;j++){
+    const t=a+(b-a)*(bottom?28-j:j)/28;
+    const edge=Math.max(0,9-Math.min(t-a,b-t)*108/(b-a));
+    const inset=9-Math.sqrt(81-edge*edge);
+    ctx.lineTo(...point(Math.min(t,end),radius,bottom?120-inset:12+inset))
+   }
+  }
+  ctx.closePath();ctx.clip();
+  ctx.fillStyle='#eeeae6';ctx.fill();
   if(tile){
    // Thin affine strips follow the curved paper without cropping the print.
-   ctx.save();ctx.clip();
+   ctx.save();
    for(let i=0;i<stepCount;i++){
     const t=a+(b-a)*i/stepCount;
     if(t>=end)break;
@@ -95,13 +106,13 @@ const {openReel,closeReel}=(()=>{
   previous=progress;
   bob=damp?0:Math.max(Math.abs(dist)*370,Math.max(0,bob-dt/260));
   const t=progress;
-  high=15+45*clamp(t/.963);fillQueue();
+  high=20+45*clamp(t/.963);fillQueue();
   const show=ease(t/.23);
   const mobile=W<700,short=H<510;
   scale=Math.min(W/(mobile?552:590),H/(short?720:1000))*(1.085-.085*show);
   const usable=H/scale;
   tilt=.295+.025*show;
-  face=.87+.56*Math.sin((high-15)*.51);
+  face=1.37+.16*Math.sin((high-20)*.51);
   origin=usable*(short?.287:mobile?.312:.337)-16;
   ctx.clearRect(0,0,W,H);visible.length=0;
   ctx.save();ctx.translate(W*.5,0);ctx.scale(scale,scale);
@@ -114,11 +125,13 @@ const {openReel,closeReel}=(()=>{
   const paper=gradient([[0,'#efefef'],[.44,'#fff'],[.82,'#fdfdfc'],[1,'#e6e6e7']]);
   const shade=gradient([[0,'#1b212657'],[.17,'#30303308'],[.44,'#ffffff00'],[.74,'#ffffff03'],[1,'#2323274d']]);
   const pivot=high-face/angle;
+  // Paint the entire rear half first so it cannot cover an earlier front turn.
   for(let j=-3;j<=0;j++){
    const mid=pivot+j*per;
    const from=Math.max(base,mid-9),to=Math.min(high,mid-3);
    if(to>from){
-    surface(from,to,radius,0,radius,wall,inner);
+    // The rear wall faces into the roll. Its outer edge belongs to the next turn.
+    surface(from,to,radius-ledge,0,radius-ledge,wall,inner);
     surface(from,to,radius,0,radius-ledge,0,paper);
     surface(from,to,radius,0,radius,.9,'#dadbdc');
     for(let k=0;k<12;k++){
@@ -126,18 +139,11 @@ const {openReel,closeReel}=(()=>{
      if(n>from&&n<to&&high-n<9.85)stand(flock[k%4],n,radius-24,(54+k%3*6)*ease((n-from)*2)*ease((to-n)*2),0,0,k%2?-1:1)
     }
    }
+  }
+  for(let j=-3;j<=0;j++){
+   const mid=pivot+j*per;
    const a=Math.max(base,mid-3),b=Math.min(high,mid+3);
    if(b<=a)continue;
-   if(j===0){
-  surface(high,high+.012,radius,0,radius,wall,'#c8c9cb');
-  const end=point(high),inside=point(high,radius-ledge);
-  ctx.save();ctx.beginPath();ctx.moveTo(...end);ctx.lineTo(...inside);ctx.lineTo(inside[0],inside[1]+wall);
-  ctx.lineTo(end[0],end[1]+wall);ctx.closePath();ctx.fillStyle='#e4e5e4';ctx.fill();
-  for(let i=1;i<6;i++){
-   const [x,y]=point(high,radius-i*ledge/6);ctx.fillStyle='#cdcecd';ctx.fillRect(x,y,.48,wall)
-  }
-  ctx.restore();
-   }
    surface(a,b,radius,wall,radius,wall+2,'#c3c5c6');
    surface(a,b,radius,0,radius,wall,shell);
    surface(a,b,radius,0,radius-ledge,0,paper);
@@ -151,7 +157,7 @@ const {openReel,closeReel}=(()=>{
     stand(flock[0],mid-1.74,radius-21,45*pop,0,.02)
    }
   }
-  const stride=(high-15)*Math.PI*1.35;
+  const stride=(high-20)*Math.PI*1.35;
   const jump=Math.min(1,bob)*Math.abs(Math.sin(stride));
   stand(hero,high-.94,radius-20,128,jump*13,-.045+jump*.09,1,Math.min(bob,1)*(.27+.32*Math.cos(stride)));
   ctx.restore();
@@ -162,7 +168,7 @@ const {openReel,closeReel}=(()=>{
    caption.setAttribute('aria-label',stamp(selected)+' '+names[selected]+'，查看个人海报')
   }
   const guide=$('#advance span');
-  const text=t<.035?'向下滚动，展开这一年':t>.91?'继续往下，走进作品画廊':'点一幅画，认识画它的人';
+  const text=t<.035?'向下滚动，展开这一年':t>.91?'继续往下，看艺术家共创短片':'点一幅画，认识画它的人';
   if(guide.textContent!==text)guide.textContent=text;
   if(bob>.01)schedule()
  }
@@ -173,22 +179,28 @@ const {openReel,closeReel}=(()=>{
   schedule();
   if(progress>=.9998&&!panel.open&&!ending){
    ending=true;
-   epoch=setTimeout(()=>{if(progress>=.9998&&!panel.open)close(true);ending=false},reduced.matches?0:320)
+   epoch=setTimeout(()=>{
+    ending=false;
+    if(progress>=.9998&&!$('dialog[open]'))close(true,null,true)
+   },reduced.matches?0:320)
   }
  }
  function preview(k){if(k&&active&&!panel.open)showExport(k,'tape','poster')}
  function open(){
   if(active)return;
+  $('#artistFilm').hidden=true;
   active=true;ending=false;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   const id=++loadId;
   root.hidden=false;root.classList.remove('fade');
   $('#reelTools').append($('#themes'),$('#find'));
   $('header').inert=true;$('main').inert=true;
-  root.scrollTop=0;progress=previous=0;high=15;bob=0;selected=null;
+  root.scrollTop=0;progress=previous=0;high=20;bob=0;selected=null;
   root.focus({preventScroll:true});
   size();
-  keys=Array.from({length:60},(_,i)=>{
+  keys=Array.from({length:65},(_,index)=>{
+   const i=index-5;
+   if(i<0)return '12'+pad(32+i);
    if(i<12)return "01"+pad(i+1);
    const m=1+((i-12)>>2),days=new Date(2027,m,0).getDate()-(m===1?12:0);
    const start=Math.floor(i%4*days/4),finish=Math.floor((i%4+1)*days/4);
@@ -213,29 +225,39 @@ const {openReel,closeReel}=(()=>{
   for(let i=0;i<5;i++)fetchPrint(i);
   schedule()
  }
- function close(enter,key){
+ function close(enter,key,showFilm=false){
   if(!active)return;active=false;loadId++;clearTimeout(epoch);
   if(frame)cancelAnimationFrame(frame);frame=0;
   tools.prepend($('#themes'),$('#find'));$('header').inert=false;$('main').inert=false;
   if(enter){
    history.replaceState(null,'','#roam/'+(key||nowKey()));routeSite();
-   if(!reduced.matches)$('#roam').animate([{transform:'translateY(45px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:420,easing:'ease-out'})
+   if(showFilm)$('#artistFilm').hidden=false;
+   else if(!reduced.matches)$('#roam').animate([{transform:'translateY(45px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:420,easing:'ease-out'})
   }
-  function finish(){if(active)return;root.hidden=true;artCache.clear();canvas.width=canvas.height=1;if(enter)deck.focus({preventScroll:true})}
+  function finish(){
+   if(active)return;
+   root.hidden=true;artCache.clear();canvas.width=canvas.height=1;
+   if(enter&&!$('dialog[open]'))($('#artistFilm').hidden?deck:$('#artistFilm')).focus({preventScroll:true})
+  }
   if(!enter||reduced.matches)finish();else{root.classList.add('fade');setTimeout(finish,245)}
  }
  root.addEventListener('scroll',sync,{passive:true});
+ document.addEventListener('close',()=>{if(active&&progress>=.9998)sync()},true);
  window.addEventListener('resize',()=>{if(active){size();sync()}});
  caption.onclick=()=>preview(selected);
  $('#advance').onclick=()=>{
-  if(progress>=.035&&progress<=.91)preview(selected);
+  if(progress>.91)root.scrollTo({top:root.scrollHeight,behavior:reduced.matches?'instant':'smooth'});
+  else if(progress>=.035)preview(selected);
   else root.scrollBy({top:Math.max(420,H*.94),behavior:reduced.matches?'instant':'smooth'})
  };
  function pick(e){
   let chosen,dist=Infinity;
   for(const a of visible){
    let x=e.clientX-a.x,y=e.clientY-a.y;
-   if(Math.abs(x)<Math.max(22,a.w/2)&&Math.abs(y)<Math.max(22,a.h/2)&&x*x+y*y<dist){dist=x*x+y*y;chosen=a.key}
+   // Include the white gutter around each rounded print. In overlaps use
+   // the closest center so a narrow gap never swallows a tap.
+   const halfW=Math.max(22,a.w*.58+2),halfH=Math.max(22,a.h*.61);
+   if(Math.abs(x)<=halfW&&Math.abs(y)<=halfH&&x*x+y*y<dist){dist=x*x+y*y;chosen=a.key}
   }
   return chosen
  }

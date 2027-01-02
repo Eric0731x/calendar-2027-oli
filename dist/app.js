@@ -27,6 +27,7 @@ function start(){
 function label(){
  const k=nowKey();$('#author').textContent=names[k];$('#dateLine').textContent='2027 年 '+stamp(k)+'  ·  '+weekday(k);
  $('#light').style.setProperty('--tint',DETAILS[k][3]);
+ $('#light').style.setProperty('--reverse','url("'+art(k,'b')+'")');
  $('#turn span').textContent=back?'正面':'翻面';
  document.title=names[k]+' · '+stamp(k)+' | 2027 共创日历';
 }
@@ -78,6 +79,7 @@ function move(n,speed,instant=false){
  if(pos===target)layout()
 }
 function gotoKey(k){remember(k);if(!+k.slice(2))return showExport(k,'view','front');
+ $('#artistFilm').hidden=true;
  const i=daylist.indexOf(k);back=false;
  if(route!=='roam'){if(location.hash==='#roam/'+k)routeSite();else location.hash='roam/'+k}
  else move(target+wrap(i-wrap(target)+182)-182,0)
@@ -117,9 +119,22 @@ function release(e){
  else move(g.n==null?target:+g.n,0)
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])deck.addEventListener(type,release);
-let wheelAt=-1000;
+let wheelAt=-1000,pageScrollAt=-1000;
+window.addEventListener('scroll',()=>{
+ if(!$('#artistFilm').hidden)pageScrollAt=performance.now()
+},{passive:true});
 deck.addEventListener('wheel',e=>{
  if(e.ctrlKey||drag)return;
+ // While arriving from the film, let vertical scrolling finish moving the page.
+ const film=$('#artistFilm');
+ if(!film.hidden&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){
+  const now=performance.now();
+  // Keep the inertial tail of the same gesture from turning the first page.
+  if(film.getBoundingClientRect().bottom>.5||now-pageScrollAt<220){
+   pageScrollAt=now;
+   return
+  }
+ }
  const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
  if(Math.abs(delta)<4)return;e.preventDefault();
  if(performance.now()-wheelAt>310){wheelAt=performance.now();move(target+Math.sign(delta));doneTip()}
@@ -134,11 +149,37 @@ function drawMonth(){
  $('#month').innerHTML='<div class="mtop"><div class="monthnav"><button class="circle glass" aria-label="上个月" data-m="'+(month===1?12:month-1)+'">'+icon('chevron-left')+'</button><strong>2027 年 '+month+' 月</strong><button class="circle glass" aria-label="下个月" data-m="'+(month%12+1)+'">'+icon('chevron-right')+'</button></div><div class="filters">'+Array.from({length:12},(_,j)=>'<button data-m="'+(j+1)+'" class="'+(j+1===month?'on':'')+'">'+(j+1)+'月</button>').join('')+'</div></div><div class="cal"><button class="monthcover" data-key="'+mo+'"><img src="'+art(mo,'f')+'" alt="'+month+'月封面"><span>月历封面 · '+esc(names[mo])+'</span></button><div class="days">'+[...'日一二三四五六'].map(v=>'<b>'+v+'</b>').join('')+days+'</div></div>';
 }
 $('#month').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.m){month=+b.dataset.m;history.replaceState(null,'','#month/'+pad(month));drawMonth()}else if(b.dataset.key)gotoKey(b.dataset.key)};
+function enterDigital(){
+ location.hash='digital/'+nowKey()+(back?'/back':'')
+}
+function leaveDigital(chapter=2){
+ const [,code,view]=location.hash.split('/');
+ history.replaceState(null,'','#roam/'+(daylist.includes(code)?code:nowKey())+(view==='back'?'/back':''));
+ routeSite();
+ if(chapter===0)openReel();
+ else if(chapter===1){
+  $('#artistFilm').hidden=false;
+  $('#artistFilm').focus({preventScroll:true})
+ }else $('#openDigital').focus({preventScroll:true})
+}
+window.addEventListener('message',e=>{
+ const frame=$('#digital iframe');
+ if(!frame||e.source!==frame.contentWindow)return;
+ if(e.origin!==location.origin&&!(location.protocol==='file:'&&e.origin==='null'))return;
+ if(e.data?.type==='calendar:return')leaveDigital();
+ if(e.data?.type==='calendar:modal')$('#chapters').toggleAttribute('data-busy',!!e.data.busy)
+});
+$('#openDigital').onclick=enterDigital;
 function routeSite(){
  const [name,code,view]=location.hash.slice(1).split('/');
+ if(route==='digital'){
+  $('#digital').replaceChildren();
+  $('#chapters').removeAttribute('data-busy');
+  if(name==='trail'){leaveDigital(0);return}
+ }
  if(name==='trail'||(!name&&!$('#opening').hidden)){openReel(false);return}
  if(!$('#opening').hidden&&name)closeReel(false);
- route=['inside','birthday','letter'].includes(name)?'gift':['month','make','gift'].includes(name)?name:'roam';
+ route=['inside','birthday','letter'].includes(name)?'gift':['month','make','gift','digital'].includes(name)?name:'roam';
  for(let s of $$('main>section'))s.hidden=s.id!==route;
  for(let a of $$('nav a,.tools a')){const current=a.getAttribute('href')==='#'+route;a.classList.toggle('active',current);if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  document.body.classList.toggle('home',route==='roam');
@@ -150,7 +191,15 @@ function routeSite(){
   else if(daylist.includes(code)&&view==='back')flip();
   else if(daylist.includes(code)&&view==='poster')showExport(code,'view','poster')
  }else{
-  document.title=({gift:'共创礼盒',month:'月历',make:'制作我的日历'})[route]+' · 2027 共创日历';
+  document.title=({gift:'共创礼盒',month:'月历',make:'制作我的日历',digital:'数字日历'})[route]+' · 2027 共创日历';
+  if(route==='digital'){
+   $('#artistFilm').hidden=true;
+   const frame=document.createElement('iframe');
+   frame.title='数字日历 · 上下翻页，左右旋转';
+   frame.src='digital/index.html?page='+(daylist.includes(code)?code:nowKey());
+   $('#digital').append(frame);
+   frame.focus({preventScroll:true})
+  }
   if(route==='month'){month=+code>=1&&+code<=12?+code:+nowKey().slice(0,2);drawMonth()}
   if(route==='make'){drawMine();ensureAssets().then(drawMine).catch(()=>toast('模板加载不完整，请刷新页面'))}
  }

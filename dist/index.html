@@ -2,20 +2,40 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f1e7">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('w27:theme')||'paint'}catch{document.documentElement.dataset.theme='paint'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('w27:theme')||'mist'}catch{document.documentElement.dataset.theme='mist'}</script>
 
 <title>2027 共创日历 · WaytoAGI</title>
 <meta name="description" content="翻开 2027 共创日历，遇见 365 幅作品与 12 张月历。按署名或日期查找，也可以制作你自己的数字日历。">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="skin.css">
-<script defer src="icons.js"></script><script defer src="works.js"></script><script defer src="meta.js"></script><script defer src="birthdays.js"></script><script defer src="posters.js"></script><script defer src="app.js"></script><script defer src="mobile.js"></script><link rel="stylesheet" href="reel.css"><script defer src="reel.js"></script></head>
+<script defer src="icons.js"></script><script defer src="works.js"></script><script defer src="meta.js"></script><script defer src="birthdays.js"></script><script defer src="posters.js"></script><script defer src="app.js"></script><script defer src="mobile.js"></script><link rel="stylesheet" href="reel.css"><script defer src="reel.js"></script><link rel="stylesheet" href="chapters.css"><script defer src="chapters.js"></script></head>
 <body>
 <div id="light" aria-hidden="true"><div class="mural"></div></div>
 <header>
-<a href="#roam" class="logo" aria-label="WaytoAGI 2027 共创日历"><img src="logo4.png" alt="WaytoAGI"><span></span><img src="logo5.png" alt="共创日历"></a>
+<a href="#trail" class="logo" aria-label="返回首页 · 小羊长卷" title="返回小羊长卷"><img src="logo4.png" alt="WaytoAGI"><span></span><img src="logo5.png" alt="共创日历"></a>
 <nav class="glass" aria-label="主导航"><a href="#roam"><i data-i="compass"></i>漫游</a><a href="#month"><i data-i="calendar-days"></i>月历</a><a href="#gift"><i data-i="gift"></i>共创礼盒</a></nav>
 <div class="tools"><button id="themes" class="glass circle" aria-label="切换主题" title="切换主题" aria-haspopup="dialog"><span class="spectrum"></span></button><button id="find" title="搜索署名或日期 ( / )" aria-label="搜索署名或日期" class="circle glass"><i data-i="search"></i></button><a href="#make" class="black pill"><i data-i="plus"></i>制作<span>我的日历</span></a></div>
 </header>
 <main>
+<section id="artistFilm" aria-labelledby="artistTitle" aria-describedby="artistCredit" tabindex="-1" hidden>
+ <div class="film-intro">
+  <p>2027 共创日历 · 艺术家共创短片</p>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+   <!-- The supplied lettering is cream on white. Use its blue channel as an ink mask. -->
+   <filter id="filmInk" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix values="0 0 0 0 .36  0 0 0 0 .13  0 0 0 0 .11  0 0 -6.6 6.48 0"/>
+   </filter>
+  </defs></svg>
+  <h2 id="artistTitle"><img loading="lazy" src="tomorrow-title.jpg" width="1020" height="215" alt="向明天跑去"></h2>
+  <p id="artistCredit">共创作者｜王辉</p>
+ </div>
+ <button id="filmCover" aria-label="播放《向明天跑去》" aria-describedby="artistCredit" aria-haspopup="dialog">
+  <img src="tomorrow.webp" loading="lazy" width="1600" height="900" alt="">
+ </button>
+ <div class="film-actions">
+  <button id="playArtist" aria-describedby="artistCredit" aria-haspopup="dialog"><i data-i="play"></i>播放短片 <time datetime="PT89S">01:29</time></button>
+  <button id="enterGallery"><i data-i="image"></i>进入画廊</button>
+ </div>
+</section>
 <section id="roam" aria-label="日历漫游">
 <div class="field"><div id="deck" tabindex="0" role="region" aria-label="左右滑动切换日期，点按当前日历翻面"></div></div>
 <div class="byline">
@@ -31,10 +51,12 @@
 <span></span>
 <button id="save"><i data-i="download"></i>保存</button>
 <button id="share"><i data-i="share"></i>分享</button>
+<button id="openDigital" aria-label="打开 3D 数字日历"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>3D 台历</button>
 </div>
 <button id="tip" aria-label="重看小羊的日历长卷"><i data-i="hand"></i> 左右滑动切换，轻点日历翻面</button>
 </div>
 </section>
+<section id="digital" aria-label="3D 数字日历" hidden></section>
 <section id="month" class="wrap" hidden></section>
 <section id="gift" hidden>
 <div class="gift-top">
@@ -86,9 +108,11 @@
  <button data-skin="paint"><span><img alt="" src="painting.jpg"></span>共绘时光</button>
  <button data-skin="red"><span><img alt="" loading="lazy" src="cover.webp"></span>新年红</button>
  <button data-skin="mint"><span><b>2027</b></span>春日绿</button>
- <button data-skin="mist"><span><i data-i="image"></i></span>随画变色</button>
+ <button data-skin="mist"><span><i data-i="image"></i></span>随画而动</button>
  </div>
- <button id="watchTrail" class="pill black"><i data-i="play"></i>小羊的日历长卷</button><button id="fullPainting"><i data-i="maximize-2"></i>查看彩绘原图</button>
+ <button id="watchTrail" class="pill black"><i data-i="play"></i>小羊的日历长卷</button>
+ <button id="watchArtist" class="pill glass" aria-haspopup="dialog"><i data-i="play"></i>短片《向明天跑去》</button>
+ <button id="fullPainting"><i data-i="maximize-2"></i>查看彩绘原图</button>
 </dialog>
 <dialog id="shop" aria-labelledby="shopHeading">
  <div class="paneltitle"><strong id="shopHeading">购买共创礼盒</strong><button class="close" aria-label="关闭"><i data-i="x"></i></button></div>
@@ -125,8 +149,7 @@
    <div id="reelTools"></div>
   </div>
   <div class="reel-intro">
-   <div class="year-label">2027</div>
-   <h1>原来，这一天是你画的。</h1>
+   <h1><button id="slogan" title="换一句" aria-label="换一句首页寄语"><span aria-live="polite">原来，这一天是你画的。</span></button></h1>
   </div>
   <canvas id="reel" aria-label="点作品看个人海报，向下滚动展开日历"></canvas>
   <div class="tape-foot">

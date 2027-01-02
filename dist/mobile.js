@@ -2,7 +2,7 @@
 const themeSheet=$('#themeSheet');
 function setSkin(skin,save){
  const options=$$('[data-skin]');
- const active=options.find(x=>x.dataset.skin===skin)||options[0];
+ const active=options.find(x=>x.dataset.skin===skin)||$('[data-skin="mist"]');
  document.documentElement.dataset.theme=active.dataset.skin;
  for(const el of options)el.setAttribute('aria-pressed',el===active);
  $('#themes').title='切换主题 · '+active.lastChild.textContent;
@@ -44,11 +44,18 @@ function symbol(button,key,label){
 let dispose;
 function stopMovie(){dispose?.();dispose=null}
 function openMovie(id){
- panelOpen(['','全年年历','每日一页','共创礼盒','2027 共创日历'][id]);
+ const artist=id==='artist';
+ panelOpen(artist?$('#artistTitle img').alt:['','全年年历','每日一页','共创礼盒','2027 共创日历'][id]);
  panel.className='cinema';
+ if(artist){
+  panel.classList.add('artist');
+  const credit=document.createElement('small');
+  credit.textContent=$('#artistCredit').textContent;
+  $('#title').append(credit)
+ }
  const player=document.createElement('div');
  player.className='player '+(+id>2?'portrait':'landscape');
- player.innerHTML='<video playsinline muted preload="metadata" poster="gift/film'+id+'.jpg" aria-label="'+$('#title').textContent+'"></video>'+
+ player.innerHTML='<video playsinline preload="none" aria-labelledby="title"></video>'+
  '<div class="transport"><button id="play"></button><time>0:00</time><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="播放进度"><button id="mute" aria-describedby="filmNote"></button><button id="full"></button></div>'+
  '<span id="filmNote" role="status"></span>';
  $('#preview').append(player);
@@ -57,7 +64,7 @@ function openMovie(id){
  const state=()=>{symbol(play,v.paused?'play':'pause',v.ended?'重新播放':v.paused?'播放':'暂停');symbol(mute,v.muted?'mute':'sound',v.muted?'取消静音':'静音')};
  const sync=()=>{if(isFinite(v.duration)){seek.max=v.duration;seek.value=v.currentTime;time.textContent=elapsed(v.currentTime);seek.setAttribute('aria-valuetext',elapsed(v.currentTime)+' / '+elapsed(v.duration))}};
  const size=()=>{const active=!!document.fullscreenElement||player.classList.contains('expanded');symbol(full,active?'shrink':'expand',active?'退出全屏':'全屏')};
- const info=()=>{note.textContent='原片无声'};
+ const info=()=>{note.textContent=artist?'':'原片无声'};
  const loading=()=>{note.textContent='正在加载影片…'};
  const failed=()=>{note.textContent='加载失败，点播放重试';symbol(play,'rotate-ccw','重新加载')};
  const run=()=>{if(v.error)v.load();v.play().catch(e=>{if(e.name==='AbortError')return;state();if(v.error)failed();else note.textContent='点播放继续'})};
@@ -83,10 +90,23 @@ function openMovie(id){
   if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
   v.pause();v.removeAttribute('src');v.load()
  };
- state();size();loading();v.src='gift/'+id+'.mp4';v.muted=true;
- // Only called by the viewer's play button in the gift section.
+ v.poster=artist?'tomorrow.webp':'gift/film'+id+'.jpg';
+ v.muted=!artist;
+ state();size();loading();v.src=artist?'tomorrow.mp4':'gift/'+id+'.mp4';
+ // Called only from a play button, never by scrolling the reel.
  run()
 }
+
+$('#filmCover').onclick=$('#playArtist').onclick=()=>openMovie('artist');
+$('#watchArtist').onclick=()=>{
+ themeSheet.close();
+ openMovie('artist')
+};
+$('#enterGallery').onclick=()=>{
+ $('#artistFilm').hidden=true;
+ window.scrollTo({top:0,behavior:'instant'});
+ deck.focus({preventScroll:true})
+};
 
 const clearQuery=document.createElement('button');
 clearQuery.id='clearQuery';clearQuery.innerHTML=icon('x');clearQuery.setAttribute('aria-label','清除输入');

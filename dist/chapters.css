@@ -1,0 +1,160 @@
+/* Homepage navigation only. Keep the rail outside the inert page and the reel. */
+#chapters{
+ --ink:#56372d;
+ position:fixed;z-index:42;left:clamp(0px,1.65vw,24px);top:50%;
+ display:grid;transform:translateY(-50%);isolation:isolate;
+ color:var(--ink);transition:top .24s ease-out
+}
+#chapters::before,#chapters span{
+ background:#fffaf6bf;box-shadow:inset 0 1px 2px #fff,0 2px 14px #43251012,0 0 0 .5px #42230e15;
+ -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)
+}
+#chapters::before{content:"";position:absolute;inset:4px 8px;border-radius:30px;z-index:-1}
+#chapters button{position:relative;width:44px;height:44px;border-radius:50%;touch-action:manipulation}
+#chapters button::before{content:"";width:7px;height:7px;border-radius:10px;background:#65544ba3;
+ transition:height .3s var(--spring),background-color .22s}
+#chapters [aria-current]::before{height:19px;background:#c2381d}
+#chapters span{
+ position:absolute;left:calc(100% + 4px);white-space:nowrap;
+ font-size:.875rem;font-weight:500;line-height:34px;padding:0 14px;border-radius:24px;
+ transition:opacity .18s,transform .2s;opacity:0;transform:translateX(-6px);pointer-events:none
+}
+#chapters [aria-current] span{color:#ad3018;font-weight:650}
+#chapters:is(.expanded,:has(:focus-visible)) span{opacity:1;transform:none;pointer-events:auto}
+@media(hover:hover){
+ #chapters:hover span{opacity:1;transform:none;pointer-events:auto}
+}
+body:has(dialog[open]) #chapters{visibility:hidden}
+@media(max-width:940px){
+ #chapters{left:max(0px,env(safe-area-inset-left))}
+ #chapters::before{inset:5px 11px}
+ #chapters button::before{width:6px;height:6px}
+ #chapters [aria-current]::before{height:17px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #chapters[data-chapter="0"]{top:calc(65px + 12svh)}
+ #chapters[data-chapter="1"]{top:var(--intro-y,32%)}
+ #chapters[data-chapter="2"]{top:46%}
+ #chapters.expanded{
+  grid-template-columns:repeat(4,1fr);width:min(96vw,385px);left:50%;
+  transform:translate(-50%,-50%);transition:none;top:calc(87px + env(safe-area-inset-top))
+ }
+ #chapters.expanded[data-chapter="0"]{top:max(var(--intro-bottom),22.5svh)}
+ #chapters.expanded[data-chapter="0"]:before{inset:4px 0}
+ #chapters.expanded[data-chapter="1"]{top:calc(143px + env(safe-area-inset-top))}
+ #chapters.expanded:before{inset:1px 0;background:#fffaf6f5}
+ #chapters.expanded button{width:100%;border-radius:24px;gap:6px}
+ #chapters.expanded button::before{height:6px;width:6px}
+ #chapters.expanded span{
+  padding:0;position:static;box-shadow:none;background:none;font-size:clamp(12px,3.7vw,14px);
+  backdrop-filter:none;-webkit-backdrop-filter:none;transition:none
+ }
+ body:has(#chapters.expanded[data-chapter="2"]) header nav{visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){#chapters,#chapters span,#chapters button::before{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#chapters::before,#chapters span{background:#fffaf6}}
+
+/* Quiet chapter marks, with a full-size hit area. */
+#chapters:not(.expanded)::before{content:none}
+#chapters button::before{width:10px;height:2px;background:#392f2945;box-shadow:0 1px 2px #ffffffce}
+#chapters [aria-current]::before{height:2px;width:18px;background:#35292094}
+#chapters:not(.expanded) button{justify-content:flex-start;padding-left:9px}
+#chapters button::before{transition:width .24s var(--spring),background-color .2s}
+#chapters button:hover::before{background:#4b362a}
+#chapters button span{color:#44382f}
+#chapters[data-chapter="0"]{top:50%}
+#chapters.expanded[data-chapter="0"]{top:var(--intro-bottom)}
+@media(min-width:721px),(orientation:landscape){
+ #chapters.expanded[data-chapter="0"]{top:50%}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #chapters[data-chapter="0"]:not(.expanded){top:22%}
+ #chapters.expanded[data-chapter="1"]{top:calc(88px + env(safe-area-inset-top))}
+ body:has(#chapters.expanded[data-chapter="1"]) header nav{visibility:hidden}
+}
+
+/* The heading stays clear of the top of the roll. */
+#opening .reel-intro{top:calc(max(58px,12.5svh) + env(safe-area-inset-top))}
+#slogan{
+ pointer-events:auto;font-family:inherit;font-weight:600;
+ font-size:clamp(20px,min(6vw,4.45svh),48px);letter-spacing:-.035em;
+ min-height:44px;padding:0 .35em;color:#252527;line-height:1.3;vertical-align:top
+}
+#slogan span{display:block;margin-right:-.45em}
+#opening #reelArt img{border-radius:9px}
+#opening #reelArt strong{font-weight:500;color:#403d3a}
+#opening #reelArt small,#advance{color:#65625e;font-weight:400}
+#opening #reelArt{box-shadow:inset 0 1px #fff,0 3px 16px #4232210e,0 0 0 .5px #26190612}
+@media(max-height:740px) and (orientation:portrait){
+ #opening .reel-intro{top:calc(max(55px,10svh) + env(safe-area-inset-top))}
+}
+
+/* Color is taken from the back of the selected print, never the neighbors. */
+[data-theme=mist]{--accent:#4d504f;--quiet:#555855}
+[data-theme=mist] .home #light{overflow:hidden;background:#faf9f6}
+[data-theme=mist] .home #light .mural{
+ inset:-12%;background:var(--reverse) center/cover no-repeat;
+ filter:blur(clamp(30px,6vw,78px)) saturate(1.32);opacity:.55
+}
+[data-theme=mist] .home #light:after{
+ background:linear-gradient(#fff9,transparent 34%,transparent 60%,#fff9);
+ opacity:1;mask-image:none
+}
+[data-theme=mist] .home #light:before{opacity:.55;z-index:1;mix-blend-mode:multiply}
+[data-theme=mist] .home .tools .pill{color:#363a39;background:#ffffff91;box-shadow:var(--edge)}
+.home nav a,.home nav a.active,.home .tools .pill,#dock button,#dock #share{font-weight:500;color:#40403f}
+.home :is(#dock,nav,.tools) .ico{stroke-width:1.65}
+.home .leaf .face,.home .leaf .sheet{border-radius:clamp(9px,1.3vw,16px)}
+.home #author{font-weight:550;font-size:clamp(16px,2.25svh,21px)}
+.home #when{color:#535454}
+.home #tip{font-weight:400}
+.home #tip.gone:after{content:'回到小羊长卷'}
+.home #focusMode{order:3}
+.home .logo{position:relative;z-index:1}
+@media(max-width:720px){
+ .home .tools:has(#focusMode:not([hidden])) .pill{font-size:0;width:44px;padding:0;gap:0}
+ .home header .tools{gap:5px}
+ .home #dock button{font-size:12px}
+ .home #dock .ico{width:19px;height:19px}
+}
+@media(min-width:721px) and (max-width:1170px){
+ .home .tools:has(#focusMode:not([hidden])) .pill{font-size:0;width:44px;padding:0;gap:0}
+ .home .logo img:last-child,.home .logo span{display:none}
+}
+body.viewing{--ch:min(74svh,125vw);--header:0px}
+.viewing header,.viewing header:has(#focusMode){position:fixed;inset:0 0 auto;pointer-events:none;height:0;padding:0}
+.viewing header nav,.viewing .tools>:not(#focusMode),.viewing #roam .bottom,.viewing .byline .circle{display:none}
+.viewing #focusMode,.viewing .logo{
+ position:fixed;top:calc(env(safe-area-inset-top) + 10px);pointer-events:auto;
+ right:max(14px,env(safe-area-inset-right))
+}
+.viewing .logo{left:max(16px,env(safe-area-inset-left));right:auto;opacity:.7}
+.viewing .logo img{width:88px}
+.viewing .logo span,.viewing .logo img:last-child{display:none}
+.viewing #roam{height:100svh;min-height:0;gap:14px;padding:calc(54px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom))}
+.viewing #focusMode{background:#fff6;box-shadow:none;color:#403f3d}
+.viewing #roam .byline{margin:0}
+.viewing #author{font-weight:500}
+@media(max-width:720px){
+ body.viewing{--ch:min(128vw,calc(100svh - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+}
+@media(max-height:520px){body.viewing{--ch:calc(100svh - 150px)}}
+@media(prefers-reduced-motion:reduce){#chapters button::before{transition:none}}
+
+body:has(#digital:not([hidden])){overflow:hidden;background:white}
+body:has(#digital:not([hidden])) > header{display:none}
+#digital{position:fixed;inset:0;z-index:40;background:white}
+#digital iframe{display:block;border:0;width:100%;height:100%}
+#chapters[data-chapter="3"][data-busy]{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #digital:not([hidden]){animation:rise-page .36s cubic-bezier(.22,.8,.27,1)}
+ @keyframes rise-page{from{transform:translateY(10%);opacity:.5}}
+}
+@media(max-width:720px){
+ .home #dock{width:min(96vw,460px)}
+ .home #dock button{padding:0;white-space:nowrap}
+ .home #dock #openDigital{flex:1.18}
+ .home #dock>span{display:none}
+ #chapters[data-chapter="0"]:not(.expanded){top:max(150px,22%)}
+}
+
